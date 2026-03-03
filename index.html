@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Aviator Clone</title>
+    <style>
+        body { background: #0b0e11; color: white; font-family: 'Arial', sans-serif; margin: 0; overflow: hidden; }
+        .top-bar { display: flex; justify-content: space-between; padding: 15px; background: #1c2127; border-bottom: 2px solid #e91e63; }
+        .balance { color: #28a745; font-weight: bold; font-size: 20px; }
+        
+        #game-box { position: relative; height: 300px; background: #14191f; margin: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #333; }
+        #plane { position: absolute; bottom: 10px; left: 10px; width: 50px; transition: 0.1s linear; display: none; }
+        .multi-text { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; font-weight: bold; color: white; z-index: 10; }
+        
+        .controls { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #1c2127; position: fixed; bottom: 0; width: 100%; box-sizing: border-box; }
+        input { background: #0b0e11; border: 1px solid #444; color: white; padding: 10px; border-radius: 5px; text-align: center; }
+        button { border: none; padding: 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .bet-btn { background: #28a745; color: white; }
+        .cash-btn { background: #f0b90b; color: black; display: none; }
+        .danger { color: #ff3860; font-size: 14px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <span>Aviator Real</span>
+        <div class="balance">৳ <span id="balance">1000</span></div>
+    </div>
+
+    <div id="game-box">
+        <div class="multi-text" id="display-mult">1.00x</div>
+        <svg id="plane" viewBox="0 0 24 24" fill="#e91e63"><path d="M21,16L14,11.5V5A1.5,1.5 0 0,0 12.5,3.5A1.5,1.5 0 0,0 11,5V11.5L4,16V18L11,15.75V21L9,22.5V24L12.5,23L16,24V22.5L14,21V15.75L21,18V16Z" /></svg>
+    </div>
+
+    <div class="controls">
+        <input type="number" id="amount" value="100">
+        <button class="bet-btn" id="btn-bet" onclick="startFly()">BET</button>
+        <button class="cash-btn" id="btn-cash" onclick="cashOut()">CASH OUT</button>
+        <div class="danger" id="info">ব্যাট ধরুন!</div>
+    </div>
+
+    <script>
+        let bal = 1000;
+        let mult = 1.00;
+        let active = false;
+        let crashAt;
+        let timer;
+
+        function startFly() {
+            let bet = parseFloat(document.getElementById('amount').value);
+            if(bet > bal) return alert("টাকা নেই!");
+            
+            bal -= bet;
+            document.getElementById('balance').innerText = bal;
+            
+            mult = 1.00;
+            active = true;
+            crashAt = (Math.random() * 5 + 1.1).toFixed(2);
+            
+            document.getElementById('btn-bet').style.display = 'none';
+            document.getElementById('btn-cash').style.display = 'block';
+            document.getElementById('plane').style.display = 'block';
+            document.getElementById('info').innerText = "প্লেন উড়ছে...";
+
+            timer = setInterval(() => {
+                mult += 0.01;
+                document.getElementById('display-mult').innerText = mult.toFixed(2) + "x";
+                
+                // প্লেন মুভমেন্ট
+                let p = document.getElementById('plane');
+                p.style.left = (mult * 20) + "px";
+                p.style.bottom = (mult * 15) + "px";
+
+                if(mult >= crashAt) {
+                    clearInterval(timer);
+                    crash();
+                }
+            }, 50);
+        }
+
+        function cashOut() {
+            if(!active) return;
+            clearInterval(timer);
+            let win = document.getElementById('amount').value * mult;
+            bal += win;
+            document.getElementById('balance').innerText = bal.toFixed(2);
+            document.getElementById('info').innerText = "আপনি জিতেছেন ৳" + win.toFixed(2);
+            reset();
+        }
+
+        function crash() {
+            document.getElementById('info').innerText = "FLEW AWAY! আপনি হেরেছেন।";
+            document.getElementById('display-mult').style.color = "red";
+            reset();
+        }
+
+        function reset() {
+            active = false;
+            document.getElementById('btn-bet').style.display = 'block';
+            document.getElementById('btn-cash').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('display-mult').style.color = "white";
+                document.getElementById('plane').style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
